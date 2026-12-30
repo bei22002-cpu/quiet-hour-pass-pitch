@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 John Beimfohr. All rights reserved. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quiet Hour Pass — ten-slide pitch</title>
+  <style>
+    :root { --bg:#12151a; --slide:#1c222b; --ink:#f4efe6; --muted:#b7c0c9; --gold:#e0b15a; }
+    * { box-sizing: border-box; }
+    html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font-family: Georgia, serif; }
+    .deck { height:100%; display:flex; flex-direction:column; }
+    .slide { display:none; flex:1; padding: 6vh 8vw 4vh; }
+    .slide.on { display:flex; flex-direction:column; justify-content:center; }
+    h1 { font-size: clamp(2rem, 5vw, 3.4rem); margin:0 0 0.6rem; line-height:1.15; }
+    h2 { font-size: clamp(1.5rem, 3.5vw, 2.3rem); margin:0 0 0.8rem; }
+    p, li { font-size: clamp(1.05rem, 2vw, 1.35rem); line-height:1.45; color: var(--ink); }
+    .muted { color: var(--muted); }
+    .bar { display:flex; justify-content:space-between; gap:0.6rem; padding:0.6rem 1rem; background:#0d1014; font-family: ui-sans-serif, system-ui, sans-serif; font-size:0.9rem; }
+    button { background:#2a3340; color:#fff; border:0; border-radius:8px; padding:0.4rem 0.7rem; cursor:pointer; }
+    .notes { display:none; background:#0d1014; color:var(--muted); padding:0.7rem 1rem 1rem; font-family: ui-sans-serif, system-ui, sans-serif; }
+    .notes.on { display:block; }
+    .mock { background:#f4efe6; color:#1c1915; border-radius:12px; padding:0.8rem 1rem; max-width: 420px; }
+    ul { margin: 0.2rem 0 0; }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <section class="slide on">
+      <p class="muted">Pitch for a class review</p>
+      <h1>Quiet Hour Pass lets a student book an unused cafe table for one silent hour.</h1>
+      <p>A stranger could repeat that sentence. The rest of the deck is there to make it believable.</p>
+    </section>
+    <section class="slide">
+      <h2>Leah studies at the library until the chairs fill, then loses the afternoon.</h2>
+      <p>Leah is a fictional evening student. After work she needs one quiet table. The library closes at 6. The cafes near her bus stop are loud by 5:30, so she rides home and often does not reopen the reading.</p>
+    </section>
+    <section class="slide">
+      <h2>Today she hops between three noisy rooms and buys a drink she does not want.</h2>
+      <p>That costs her the fare home, the drink, and the hour she meant to spend on one chapter. The cafe keeps an empty two-top from 3 to 4 that nobody reserved.</p>
+    </section>
+    <section class="slide">
+      <h2>The pass is a posted quiet hour, not a new cafe.</h2>
+      <p>A shop marks one table as quiet from 3 to 4. A student books that hour, sits, and leaves. The shop keeps the seat from sitting empty. No membership, no points.</p>
+    </section>
+    <section class="slide">
+      <h2>A sample booking screen already exists as a local mock.</h2>
+      <div class="mock">
+        <strong>Quiet Hour Pass · sample screen</strong>
+        <p>Hearth & Rye · table 2 · today 3:00–4:00<br>Status: open<br>Action: hold this hour</p>
+      </div>
+      <p class="muted">This is a drawn sample of the booking screen, not a live cafe listing.</p>
+    </section>
+    <section class="slide">
+      <h2>No market size is claimed, because none was measured.</h2>
+      <ul>
+        <li>How many nearby cafes have an empty table between 3 and 5?</li>
+        <li>Would a shop hold that table without a minimum spend?</li>
+        <li>Would students book a silent hour, or only a cheap drink?</li>
+      </ul>
+    </section>
+    <section class="slide">
+      <h2>The first version is a paper card and a text to the shop.</h2>
+      <p>Week one can run without an app: three fictional shops, one hour, a notebook at the counter. The later app only copies that notebook.</p>
+    </section>
+    <section class="slide">
+      <h2>The risk is noise, not software.</h2>
+      <p>If the room stays loud, the pass fails even if booking works. The shop needs a visible quiet-table card and a staff habit of seating talkers elsewhere.</p>
+    </section>
+    <section class="slide">
+      <h2>For this class, the next step is a one-week paper trial outline.</h2>
+      <p>The audience here is a class, so the ask is not prize money or a check. The useful next piece is a one-page trial: which three shops, which hour, and what “quiet enough” means.</p>
+    </section>
+    <section class="slide">
+      <h2>The ask: review the trial outline and mark the weakest assumption.</h2>
+      <p>Please say whether the empty-table hour, the no-minimum-spend rule, or the quiet-table card is the assumption most likely to break.</p>
+    </section>
+    <div class="notes" id="notes"></div>
+    <div class="bar">
+      <span id="count">1 / 10</span>
+      <span>
+        <button id="prev">Prev</button>
+        <button id="next">Next</button>
+        <button id="notesBtn">Speaker notes</button>
+        <button id="timerBtn">Start 4:00 timer</button>
+        <span id="timer">4:00</span>
+      </span>
+    </div>
+  </div>
+  <script>
+    const notes = [
+      "Open with the one sentence. Do not add a mission statement.",
+      "Keep Leah specific. She is fictional.",
+      "Name the cost in time and a drink, not a market percent.",
+      "Say what the pass is, then stop.",
+      "Point at the sample screen and say it is a mock.",
+      "Read the three unknowns. Do not invent a number.",
+      "Paper first keeps the idea small.",
+      "If someone asks about the app, return to noise.",
+      "This slide is tailored to a class, not an investor.",
+      "Ask for the weakest assumption, then stop talking."
+    ];
+    const slides = [...document.querySelectorAll(".slide")];
+    let i = 0, left = 240, timerId = null;
+    const notesEl = document.getElementById("notes");
+    function show(n) {
+      i = (n + slides.length) % slides.length;
+      slides.forEach((s, idx) => s.classList.toggle("on", idx === i));
+      document.getElementById("count").textContent = (i+1) + " / " + slides.length;
+      notesEl.textContent = notes[i];
+    }
+    document.getElementById("next").onclick = e => { e.stopPropagation(); show(i+1); };
+    document.getElementById("prev").onclick = e => { e.stopPropagation(); show(i-1); };
+    document.getElementById("notesBtn").onclick = e => { e.stopPropagation(); notesEl.classList.toggle("on"); };
+    document.getElementById("timerBtn").addEventListener("click", e => e.stopPropagation());
+    document.body.addEventListener("click", e => { if (!e.target.closest("button") && !e.target.closest(".notes") && !e.target.closest(".bar")) show(i+1); });
+    document.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); show(i+1); }
+      if (e.key === "ArrowLeft") show(i-1);
+      if (e.key === "n") notesEl.classList.toggle("on");
+    });
+    document.getElementById("timerBtn").onclick = () => {
+      if (timerId) { clearInterval(timerId); timerId = null; return; }
+      timerId = setInterval(() => {
+        left = Math.max(0, left-1);
+        const m = String(Math.floor(left/60));
+        const s = String(left%60).padStart(2,"0");
+        document.getElementById("timer").textContent = m + ":" + s;
+        if (!left) { clearInterval(timerId); timerId = null; }
+      }, 1000);
+    };
+    show(0);
+  </script>
+</body>
+</html>
